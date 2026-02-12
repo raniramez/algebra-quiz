@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IGCSE Algebra - Practice Quiz</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #000;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background-color: #fff;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .quiz-info {
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .quiz-info p {
+            margin: 8px 0;
+            font-size: 16px;
+        }
+        
+        .progress-container {
+            background-color: #e0e0e0;
+            height: 8px;
+            margin: 15px 0;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, #f093fb 0%, #f5576c 100%);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .question-container {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .question-container.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .question-number {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+        
+        .tags {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        
+        .topic-tag {
+            background-color: #e8eaf6;
+            color: #5e35b1;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .difficulty-tag {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .difficulty-easy {
+            background-color: #c8e6c9;
+            color: #2e7d32;
+        }
+        
+        .difficulty-medium {
+            background-color: #fff9c4;
+            color: #f57f17;
+        }
+        
+        .difficulty-hard {
+            background-color: #ffcdd2;
+            color: #c62828;
+        }
+        
+        .question-text {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 20px 0;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .options {
+            margin: 25px 0;
+        }
+        
+        .option {
+            background-color: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 15px 20px;
+            margin: 12px 0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: #adb5bd;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background-color: #e3f2fd;
+            border-color: #2196f3;
+        }
+        
+        .option.correct {
+            background-color: #c8e6c9;
+            border-color: #4caf50;
+            animation: correctPulse 0.5s;
+        }
+        
+        .option.incorrect {
+            background-color: #ffcdd2;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes correctPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.02); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .feedback {
+            display: none;
+            margin: 20px 0;
+            padding: 15px;
+            border-radius: 8px;
+            font-size: 15px;
+        }
+        
+        .feedback.show {
+            display: block;
+            animation: slideDown 0.3s;
+        }
+        
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .feedback.correct {
+            background-color: #c8e6c9;
+            border-left: 4px solid #4caf50;
+            color: #2e7d32;
+        }
+        
+        .feedback.incorrect {
+            background-color: #ffcdd2;
+            border-left: 4px solid #f44336;
+            color: #c62828;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+        
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        .btn-submit:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .btn-next {
+            background-color: #4caf50;
+            color: white;
+            display: none;
+        }
+        
+        .btn-next:hover {
+            background-color: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.4);
+        }
+        
+        .btn-next.show {
+            display: block;
+        }
+        
+        .results {
+            display: none;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .results.show {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        .score-circle {
+            width: 200px;
+            height: 200px;
+            margin: 30px auto;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 48px;
+            font-weight: bold;
+            color: white;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .score-excellent {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .score-good {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .score-fair {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .score-text {
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .results h2 {
+            font-size: 32px;
+            margin: 20px 0;
+        }
+        
+        .results-details {
+            background-color: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 30px 0;
+            text-align: left;
+        }
+        
+        .results-details h3 {
+            margin-bottom: 15px;
+            color: #f5576c;
+        }
+        
+        .topic-result {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .topic-result:last-child {
+            border-bottom: none;
+        }
+        
+        .btn-restart {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 40px;
+            font-size: 18px;
+            margin-top: 20px;
+        }
+        
+        .btn-restart:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        .start-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .start-screen h2 {
+            font-size: 28px;
+            margin: 20px 0;
+            color: #333;
+        }
+        
+        .start-screen ul {
+            text-align: left;
+            max-width: 500px;
+            margin: 30px auto;
+            background-color: #f8f9fa;
+            padding: 25px 40px;
+            border-radius: 10px;
+        }
+        
+        .start-screen li {
+            margin: 12px 0;
+            font-size: 16px;
+        }
+        
+        .difficulty-info {
+            background-color: #fff3e0;
+            border: 2px solid #ff9800;
+            padding: 20px;
+            margin: 20px auto;
+            max-width: 500px;
+            border-radius: 10px;
+        }
+        
+        .difficulty-info h3 {
+            color: #e65100;
+            margin-bottom: 10px;
+        }
+        
+        .btn-start {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 15px 50px;
+            font-size: 20px;
+            margin-top: 30px;
+        }
+        
+        .btn-start:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.4);
+        }
+        
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 24px;
+            }
+            
+            .question-text {
+                font-size: 18px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+            }
+            
+            .question-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="header">
+            <h1>📐 IGCSE Algebra Quiz</h1>
+            <p>Master Your Algebra Skills!</p>
+        </div>
+
+        <!-- Start Screen -->
+        <div class="start-screen" id="startScreen">
+            <h2>Welcome to Your Algebra Challenge!</h2>
+            <p style="font-size: 18px; margin: 20px 0;">Test your understanding of:</p>
+            <ul>
+                <li>✓ Indices (Powers & Exponents)</li>
+                <li>✓ Expressions & Simplification</li>
+                <li>✓ Factorisation</li>
+                <li>✓ Linear Equations</li>
+                <li>✓ Inequalities</li>
+                <li>✓ Substitution & Changing the Subject</li>
+                <li>✓ Simultaneous Equations</li>
+                <li>✓ Sequences & Patterns</li>
+                <li>✓ <strong>Word Problems (Ages, Books, Money)</strong></li>
+            </ul>
+            
+            <div class="difficulty-info">
+                <h3>🎯 Exam-Style Questions</h3>
+                <p style="margin: 10px 0;"><span style="background-color: #c8e6c9; padding: 3px 8px; border-radius: 5px;">Easy</span> - Foundation concepts</p>
+                <p style="margin: 10px 0;"><span style="background-color: #fff9c4; padding: 3px 8px; border-radius: 5px;">Medium</span> - Exam standard</p>
+                <p style="margin: 10px 0;"><span style="background-color: #ffcdd2; padding: 3px 8px; border-radius: 5px;">Hard</span> - Challenge yourself!</p>
+            </div>
+            
+            <p style="font-size: 16px; color: #666; margin: 20px 0;">
+                <strong>65 questions</strong> • Multiple choice • Instant feedback
+            </p>
+            <button class="btn-start" onclick="startQuiz()">Start Quiz</button>
+        </div>
+
+        <!-- Quiz Info -->
+        <div class="quiz-info" id="quizInfo" style="display: none;">
+            <p><strong>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">65</span></strong></p>
+            <p>Score: <strong><span id="score">0</span> / <span id="answered">0</span></strong></p>
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+        </div>
+
+        <!-- Quiz Content -->
+        <div class="content" id="quizContent" style="display: none;">
+            <!-- Questions will be inserted here dynamically -->
+        </div>
+
+        <!-- Results Screen -->
+        <div class="results" id="results">
+            <div class="score-circle" id="scoreCircle">
+                <div>
+                    <span id="finalScore">0</span>%
+                    <div class="score-text" id="scoreGrade">Great!</div>
+                </div>
+            </div>
+            <h2 id="resultsMessage">Well Done!</h2>
+            <p style="font-size: 18px; margin: 20px 0;">
+                You scored <strong><span id="finalScoreText">0</span> out of 65</strong>
+            </p>
+            
+            <div class="results-details">
+                <h3>Performance by Topic:</h3>
+                <div id="topicBreakdown"></div>
+            </div>
+            
+            <button class="btn-restart" onclick="restartQuiz()">Try Again</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {topic: "Indices", difficulty: "medium", question: "Simplify: (3²)³", options: ["3⁵", "6⁶", "3⁶", "9³"], correct: 2, explanation: "When raising a power to a power, multiply: (3²)³ = 3²ˣ³ = 3⁶"},
+            {topic: "Indices", difficulty: "medium", question: "Simplify: 7⁸ ÷ 7⁵", options: ["7²", "7³", "7¹³", "7⁴"], correct: 1, explanation: "When dividing with same base, subtract powers: 7⁸ ÷ 7⁵ = 7⁸⁻⁵ = 7³"},
+            {topic: "Indices", difficulty: "hard", question: "Simplify: (2x³)⁴", options: ["8x¹²", "16x¹²", "2x¹²", "2x⁷"], correct: 1, explanation: "(2x³)⁴ = 2⁴ × (x³)⁴ = 16 × x¹² = 16x¹²"},
+            {topic: "Indices", difficulty: "hard", question: "Evaluate: 9⁰ + 4⁻¹", options: ["2", "1.25", "1", "0.25"], correct: 1, explanation: "9⁰ = 1, and 4⁻¹ = 1/4 = 0.25. So 1 + 0.25 = 1.25"},
+            {topic: "Indices", difficulty: "medium", question: "Simplify: x⁷ ÷ x⁴", options: ["x¹¹", "x²", "x⁴", "x³"], correct: 3, explanation: "x⁷ ÷ x⁴ = x⁷⁻⁴ = x³"},
+            {topic: "Indices", difficulty: "hard", question: "Simplify: (5a²b³)²", options: ["25a⁴b⁵", "10a⁴b⁶", "5a⁴b⁶", "25a⁴b⁶"], correct: 3, explanation: "(5a²b³)² = 5² × a⁴ × b⁶ = 25a⁴b⁶"},
+            {topic: "Indices", difficulty: "medium", question: "What is the value of 2⁻³?", options: ["-6", "1/6", "-8", "1/8"], correct: 3, explanation: "2⁻³ = 1/2³ = 1/8"},
+            {topic: "Expressions", difficulty: "medium", question: "Simplify: 3a + b - 2b + a", options: ["4ab", "4a + b", "4a - b", "2a - b"], correct: 2, explanation: "Collect like terms: (3a + a) + (b - 2b) = 4a - b"},
+            {topic: "Expressions", difficulty: "medium", question: "Expand: 7m(5m + 2)", options: ["35m² + 14m", "35m² + 2", "35m + 14", "12m² + 9m"], correct: 0, explanation: "7m × 5m = 35m² and 7m × 2 = 14m, so 35m² + 14m"},
+            {topic: "Expressions", difficulty: "hard", question: "Expand: 4(7 - 2x)", options: ["11 - 8x", "11 - 2x", "28 - 8x", "28 - 2x"], correct: 2, explanation: "4 × 7 = 28 and 4 × (-2x) = -8x, so 28 - 8x"},
+            {topic: "Expressions", difficulty: "medium", question: "Expand and simplify: 3(x + 2) + 2(x - 1)", options: ["5x", "5x + 2", "5x + 8", "5x + 4"], correct: 3, explanation: "3x + 6 + 2x - 2 = 5x + 4"},
+            {topic: "Expressions", difficulty: "hard", question: "Expand: (x + 3)(x + 5)", options: ["x² + 8x", "x² + 15", "x² + 8x + 15", "2x + 8"], correct: 2, explanation: "x×x = x², x×5 + 3×x = 8x, 3×5 = 15, so x² + 8x + 15"},
+            {topic: "Expressions", difficulty: "medium", question: "Simplify: 5x + 3y - 2x + y", options: ["3x + 4y", "7x + 4y", "7x + 2y", "3x + 2y"], correct: 0, explanation: "(5x - 2x) + (3y + y) = 3x + 4y"},
+            {topic: "Expressions", difficulty: "hard", question: "Expand: (x - 4)(x + 2)", options: ["x² - 6x - 8", "x² - 2x + 8", "x² - 2x - 8", "x² + 2x - 8"], correct: 2, explanation: "x² + 2x - 4x - 8 = x² - 2x - 8"},
+            {topic: "Factorisation", difficulty: "medium", question: "Factorise: 15x - 25", options: ["5(3x + 5)", "5(3x - 5)", "3(5x - 25)", "15(x - 25)"], correct: 1, explanation: "HCF is 5: 5(3x - 5)"},
+            {topic: "Factorisation", difficulty: "medium", question: "Factorise: 12a + 18", options: ["12(a + 18)", "6(2a + 3)", "3(4a + 6)", "2(6a + 9)"], correct: 1, explanation: "HCF is 6: 6(2a + 3)"},
+            {topic: "Factorisation", difficulty: "hard", question: "Factorise: 26c² + 39c", options: ["13c(2c + 3)", "13(2c² + 3c)", "26c(c + 39)", "c(26c + 39)"], correct: 0, explanation: "HCF is 13c: 13c(2c + 3)"},
+            {topic: "Factorisation", difficulty: "medium", question: "Factorise: 4x + 12", options: ["x(4 + 12)", "2(2x + 6)", "4x(1 + 12)", "4(x + 3)"], correct: 3, explanation: "HCF is 4: 4(x + 3)"},
+            {topic: "Factorisation", difficulty: "hard", question: "Factorise: 8xy + 12x", options: ["4x(2y + 3)", "2x(4y + 6)", "4(2xy + 3x)", "8x(y + 12)"], correct: 0, explanation: "HCF is 4x: 4x(2y + 3)"},
+            {topic: "Factorisation", difficulty: "hard", question: "Factorise: 20m² - 15m", options: ["m(20m - 15)", "5(4m² - 3m)", "10m(2m - 1.5)", "5m(4m - 3)"], correct: 3, explanation: "HCF is 5m: 5m(4m - 3)"},
+            {topic: "Linear Equations", difficulty: "medium", question: "Solve: 4y - 11 = 23", options: ["y = 8.5", "y = 34", "y = 3", "y = 12"], correct: 0, explanation: "4y = 23 + 11 = 34, so y = 34 ÷ 4 = 8.5"},
+            {topic: "Linear Equations", difficulty: "medium", question: "Solve: 3x - 7 = 44", options: ["x = 37", "x = 17", "x = 51", "x = 12.33"], correct: 1, explanation: "3x = 44 + 7 = 51, so x = 51 ÷ 3 = 17"},
+            {topic: "Linear Equations", difficulty: "hard", question: "Solve: 5(x - 2) = 30", options: ["x = 4", "x = 8", "x = 6", "x = 10"], correct: 1, explanation: "5x - 10 = 30, 5x = 40, x = 8"},
+            {topic: "Linear Equations", difficulty: "medium", question: "Solve: 2x + 5 = 17", options: ["x = 22", "x = 12", "x = 6", "x = 11"], correct: 2, explanation: "2x = 17 - 5 = 12, x = 6"},
+            {topic: "Linear Equations", difficulty: "hard", question: "Solve: 3(2x + 1) = 21", options: ["x = 7", "x = 3.5", "x = 6", "x = 3"], correct: 3, explanation: "6x + 3 = 21, 6x = 18, x = 3"},
+            {topic: "Linear Equations", difficulty: "medium", question: "Solve: x/4 = 9", options: ["x = 36", "x = 4.5", "x = 2.25", "x = 13"], correct: 0, explanation: "x = 9 × 4 = 36"},
+            {topic: "Linear Equations", difficulty: "hard", question: "Solve: 2(3x - 4) = 16", options: ["x = 6", "x = 2", "x = 8", "x = 4"], correct: 3, explanation: "6x - 8 = 16, 6x = 24, x = 4"},
+            {topic: "Linear Equations", difficulty: "medium", question: "Solve: 5x - 3 = 2x + 12", options: ["x = 15", "x = 9", "x = 5", "x = 3"], correct: 2, explanation: "5x - 2x = 12 + 3, 3x = 15, x = 5"},
+            {topic: "Inequalities", difficulty: "medium", question: "Solve: 2x > 12", options: ["x < 6", "x < 24", "x > 6", "x > 24"], correct: 2, explanation: "x > 12 ÷ 2, so x > 6"},
+            {topic: "Inequalities", difficulty: "medium", question: "Solve: 3x - 5 ≥ 10", options: ["x ≥ 15", "x ≤ 5", "x ≥ 5", "x ≤ 15"], correct: 2, explanation: "3x ≥ 15, x ≥ 5"},
+            {topic: "Inequalities", difficulty: "hard", question: "Solve: 4x + 7 ≤ 27", options: ["x ≥ 20", "x ≥ 5", "x ≤ 20", "x ≤ 5"], correct: 3, explanation: "4x ≤ 20, x ≤ 5"},
+            {topic: "Inequalities", difficulty: "medium", question: "Which value satisfies x ≥ 0.5 where x is a whole number?", options: ["0.5", "0", "-1", "1"], correct: 3, explanation: "The smallest whole number that is ≥ 0.5 is 1"},
+            {topic: "Substitution", difficulty: "medium", question: "Find the value of 2x² when x = 5", options: ["25", "20", "50", "100"], correct: 2, explanation: "2 × 5² = 2 × 25 = 50"},
+            {topic: "Substitution", difficulty: "medium", question: "Find the value of 10x² when x = -2", options: ["20", "40", "-20", "-40"], correct: 1, explanation: "10 × (-2)² = 10 × 4 = 40"},
+            {topic: "Substitution", difficulty: "hard", question: "If a = 3 and b = 4, find the value of a² + b²", options: ["7", "12", "25", "49"], correct: 2, explanation: "3² + 4² = 9 + 16 = 25"},
+            {topic: "Substitution", difficulty: "medium", question: "Find the value of 3a + 2b when a = 4 and b = 5", options: ["22", "26", "32", "17"], correct: 0, explanation: "3(4) + 2(5) = 12 + 10 = 22"},
+            {topic: "Substitution", difficulty: "hard", question: "Find 4(x - 2) when x = 7", options: ["24", "18", "28", "20"], correct: 3, explanation: "4(7 - 2) = 4(5) = 20"},
+            {topic: "Change Subject", difficulty: "medium", question: "Make m the subject of p = m/3", options: ["m = p - 3", "m = 3p", "m = p/3", "m = p + 3"], correct: 1, explanation: "Multiply both sides by 3: m = 3p"},
+            {topic: "Change Subject", difficulty: "hard", question: "Make x the subject of y = 2x + 5", options: ["x = (y + 5)/2", "x = 2y - 5", "x = y/2 - 5", "x = (y - 5)/2"], correct: 3, explanation: "y - 5 = 2x, so x = (y - 5)/2"},
+            {topic: "Change Subject", difficulty: "medium", question: "Make a the subject of b = a + 7", options: ["a = b + 7", "a = b - 7", "a = 7 - b", "a = 7b"], correct: 1, explanation: "a = b - 7"},
+            {topic: "Change Subject", difficulty: "hard", question: "Make h the subject of A = ½ × b × h", options: ["h = Ab/2", "h = 2A/b", "h = 2Ab", "h = A/2b"], correct: 1, explanation: "A = bh/2, so 2A = bh, therefore h = 2A/b"},
+            {topic: "Change Subject", difficulty: "medium", question: "Make x the subject of 2x + y = 10", options: ["x = (10 - y)/2", "x = 10 - y", "x = 5 - y", "x = (10 + y)/2"], correct: 0, explanation: "2x = 10 - y, so x = (10 - y)/2"},
+            {topic: "Simultaneous Equations", difficulty: "hard", question: "Solve: x + y = 10 and x - y = 2. Find x.", options: ["x = 6", "x = 5", "x = 8", "x = 4"], correct: 0, explanation: "Add equations: 2x = 12, so x = 6"},
+            {topic: "Simultaneous Equations", difficulty: "hard", question: "Solve: 2x + y = 11 and x + y = 7. Find x.", options: ["x = 5", "x = 3", "x = 4", "x = 7"], correct: 2, explanation: "Subtract: x = 4"},
+            {topic: "Simultaneous Equations", difficulty: "hard", question: "Solve: x + 2y = 12 and x = 4. Find y.", options: ["y = 2", "y = 4", "y = 8", "y = 6"], correct: 1, explanation: "4 + 2y = 12, 2y = 8, y = 4"},
+            {topic: "Simultaneous Equations", difficulty: "hard", question: "Solve: 3a + b = 13 and a + b = 5. Find a.", options: ["a = 2", "a = 4", "a = 3", "a = 5"], correct: 1, explanation: "Subtract: 2a = 8, so a = 4"},
+            {topic: "Sequences", difficulty: "medium", question: "Find the next term: 4, 8, 12, 16, 20, ...", options: ["28", "24", "22", "26"], correct: 1, explanation: "Add 4 each time: 20 + 4 = 24"},
+            {topic: "Sequences", difficulty: "medium", question: "What is the term-to-term rule: 2, 5, 8, 11, ...?", options: ["Add 3", "Subtract 3", "Add 2", "Multiply by 2"], correct: 0, explanation: "Each term increases by 3"},
+            {topic: "Sequences", difficulty: "hard", question: "Find the nth term: 4, 8, 12, 16, ...", options: ["4n", "n + 4", "8n", "2n"], correct: 0, explanation: "Sequence increases by 4, so nth term = 4n"},
+            {topic: "Sequences", difficulty: "medium", question: "First 4 terms are 3.4, 2.8, 2.2, 1.6. Find the nth term formula.", options: ["n - 0.6", "4 - 0.6n", "3.4 - 0.6n", "0.6n + 4"], correct: 1, explanation: "Pattern: -0.6 each time. General form: a - 0.6n where a = 4"},
+            {topic: "Sequences", difficulty: "hard", question: "A sequence starts at 9 and subtracts 2/3 each time. What is the next whole number?", options: ["8", "7", "9", "6"], correct: 1, explanation: "9 - 2/3 = 8 1/3, then 8 1/3 - 2/3 = 7 2/3, next is 7 2/3 - 2/3 = 7"},
+            {topic: "Word Problems", difficulty: "medium", question: "Rajiv is x years old. Safia is 5 years older than Rajiv. Their sum is 47. Find Safia's age.", options: ["24", "21", "23", "26"], correct: 3, explanation: "x + (x + 5) = 47, 2x = 42, x = 21. Safia = 21 + 5 = 26"},
+            {topic: "Word Problems", difficulty: "medium", question: "The cost of 8 tins of soup is $6.48. Find the cost of 10 tins.", options: ["$8.10", "$7.20", "$9.00", "$6.48"], correct: 0, explanation: "1 tin = $6.48 ÷ 8 = $0.81. 10 tins = 10 × $0.81 = $8.10"},
+            {topic: "Word Problems", difficulty: "hard", question: "Lily and Yuri share $550 in ratio 4:7. How much does Yuri receive?", options: ["$550", "$350", "$275", "$200"], correct: 1, explanation: "Total parts = 11. One part = $50. Yuri gets 7 parts = $350"},
+            {topic: "Word Problems", difficulty: "medium", question: "Hassan buys an apartment for $78000. After one year the value decreases by 5%. What is the new value?", options: ["$81900", "$73000", "$75000", "$74100"], correct: 3, explanation: "$78000 × 0.95 = $74100"},
+            {topic: "Word Problems", difficulty: "hard", question: "A library has x books. 25 books are borrowed. Then 12 books are returned. Express the number of books now.", options: ["x - 13", "x - 25 + 12", "x - 37", "x + 13"], correct: 0, explanation: "x - 25 + 12 = x - 13"},
+            {topic: "Word Problems", difficulty: "medium", question: "Tom has 3 times as many books as Jerry. Together they have 48 books. How many does Tom have?", options: ["36", "12", "24", "16"], correct: 0, explanation: "Let Jerry = x, Tom = 3x. x + 3x = 48, 4x = 48, x = 12. Tom = 36"},
+            {topic: "Word Problems", difficulty: "hard", question: "A number is doubled then 7 is subtracted to give 19. What is the original number?", options: ["12", "6", "26", "13"], correct: 3, explanation: "2x - 7 = 19, 2x = 26, x = 13"},
+            {topic: "Word Problems", difficulty: "medium", question: "Emma is 3 years younger than twice her brother's age. Her brother is 8. How old is Emma?", options: ["16", "19", "11", "13"], correct: 3, explanation: "2(8) - 3 = 16 - 3 = 13"},
+            {topic: "Word Problems", difficulty: "hard", question: "A shop increases prices by 20% then decreases by 10%. A item was $50. What is the final price?", options: ["$55", "$54", "$50", "$60"], correct: 1, explanation: "$50 × 1.20 = $60, then $60 × 0.90 = $54"},
+            {topic: "Word Problems", difficulty: "medium", question: "John has x pens. Mary has 3 more than John. Together they have 17 pens. How many does John have?", options: ["8", "10", "7", "9"], correct: 2, explanation: "x + (x + 3) = 17, 2x = 14, x = 7"},
+            {topic: "Word Problems", difficulty: "hard", question: "A school has 120 students. The ratio of boys to girls is 7:5. How many boys?", options: ["70", "80", "50", "60"], correct: 0, explanation: "Total parts = 12. One part = 10. Boys = 7 × 10 = 70"},
+            {topic: "Word Problems", difficulty: "medium", question: "A rectangle's perimeter is 20cm. Length and width are both integers. If area of one triangle formed is 12cm², find the length.", options: ["8 cm", "4 cm", "6 cm", "10 cm"], correct: 2, explanation: "Triangle area = ½ × base × height = 12. If perimeter = 20, try options. Length 6, width 4: area = ½ × 6 × 4 = 12 ✓"},
+            {topic: "Word Problems", difficulty: "hard", question: "James has x counters. He removes 2 counters. How many are left?", options: ["x - 2", "x + 2", "x/2", "2x"], correct: 0, explanation: "Started with x, removed 2, left with x - 2"}
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answered = 0;
+        let selectedAnswer = null;
+        let topicScores = {};
+
+        function startQuiz() {
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('quizInfo').style.display = 'block';
+            document.getElementById('quizContent').style.display = 'block';
+            
+            questions.forEach(q => {
+                if (!topicScores[q.topic]) {
+                    topicScores[q.topic] = { correct: 0, total: 0 };
+                }
+                topicScores[q.topic].total++;
+            });
+            
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            const question = questions[currentQuestionIndex];
+            const quizContent = document.getElementById('quizContent');
+            const difficultyClass = `difficulty-${question.difficulty}`;
+            
+            quizContent.innerHTML = `
+                <div class="question-container active">
+                    <div class="question-header">
+                        <span class="question-number">Question ${currentQuestionIndex + 1}</span>
+                        <div class="tags">
+                            <span class="topic-tag">${question.topic}</span>
+                            <span class="difficulty-tag ${difficultyClass}">${question.difficulty.toUpperCase()}</span>
+                        </div>
+                    </div>
+                    <div class="question-text">${question.question}</div>
+                    <div class="options" id="options">
+                        ${question.options.map((option, index) => `
+                            <div class="option" onclick="selectAnswer(${index})" id="option${index}">
+                                ${String.fromCharCode(65 + index)}. ${option}
+                            </div>
+                        `).join('')}
+                    </div>
+                    <div class="feedback" id="feedback"></div>
+                    <div class="buttons">
+                        <button class="btn-submit" id="submitBtn" onclick="submitAnswer()">Submit Answer</button>
+                        <button class="btn-next" id="nextBtn" onclick="nextQuestion()">
+                            ${currentQuestionIndex < questions.length - 1 ? 'Next Question →' : 'View Results'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            updateProgress();
+            selectedAnswer = null;
+        }
+
+        function selectAnswer(index) {
+            if (document.getElementById('submitBtn').disabled) return;
+            document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+            document.getElementById(`option${index}`).classList.add('selected');
+            selectedAnswer = index;
+            document.getElementById('submitBtn').disabled = false;
+        }
+
+        function submitAnswer() {
+            if (selectedAnswer === null) return;
+            
+            const question = questions[currentQuestionIndex];
+            const isCorrect = selectedAnswer === question.correct;
+            
+            answered++;
+            if (isCorrect) {
+                score++;
+                topicScores[question.topic].correct++;
+            }
+            
+            const feedback = document.getElementById('feedback');
+            feedback.className = `feedback show ${isCorrect ? 'correct' : 'incorrect'}`;
+            feedback.innerHTML = `<strong>${isCorrect ? '✓ Correct!' : '✗ Incorrect'}</strong><br>${question.explanation}`;
+            
+            document.getElementById(`option${question.correct}`).classList.add('correct');
+            if (!isCorrect) document.getElementById(`option${selectedAnswer}`).classList.add('incorrect');
+            
+            document.querySelectorAll('.option').forEach(opt => opt.style.pointerEvents = 'none');
+            document.getElementById('submitBtn').style.display = 'none';
+            document.getElementById('nextBtn').classList.add('show');
+            
+            updateScore();
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function updateProgress() {
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+        }
+
+        function updateScore() {
+            document.getElementById('score').textContent = score;
+            document.getElementById('answered').textContent = answered;
+        }
+
+        function showResults() {
+            document.getElementById('quizInfo').style.display = 'none';
+            document.getElementById('quizContent').style.display = 'none';
+            
+            const results = document.getElementById('results');
+            const percentage = Math.round((score / questions.length) * 100);
+            
+            document.getElementById('finalScore').textContent = percentage;
+            document.getElementById('finalScoreText').textContent = score + ' out of ' + questions.length;
+            
+            const scoreCircle = document.getElementById('scoreCircle');
+            const scoreGrade = document.getElementById('scoreGrade');
+            const resultsMessage = document.getElementById('resultsMessage');
+            
+            if (percentage >= 80) {
+                scoreCircle.className = 'score-circle score-excellent';
+                scoreGrade.textContent = 'Excellent!';
+                resultsMessage.textContent = 'Outstanding Performance!';
+            } else if (percentage >= 60) {
+                scoreCircle.className = 'score-circle score-good';
+                scoreGrade.textContent = 'Good Job!';
+                resultsMessage.textContent = 'Well Done!';
+            } else {
+                scoreCircle.className = 'score-circle score-fair';
+                scoreGrade.textContent = 'Keep Practicing!';
+                resultsMessage.textContent = 'You Can Do Better!';
+            }
+            
+            const topicBreakdown = document.getElementById('topicBreakdown');
+            let breakdownHTML = '';
+            for (const topic in topicScores) {
+                const data = topicScores[topic];
+                const topicPercentage = Math.round((data.correct / data.total) * 100);
+                breakdownHTML += `
+                    <div class="topic-result">
+                        <span><strong>${topic}</strong></span>
+                        <span>${data.correct}/${data.total} (${topicPercentage}%)</span>
+                    </div>
+                `;
+            }
+            topicBreakdown.innerHTML = breakdownHTML;
+            results.classList.add('show');
+        }
+
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            answered = 0;
+            selectedAnswer = null;
+            topicScores = {};
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('startScreen').style.display = 'block';
+        }
+    </script>
+
+</body>
+</html>
